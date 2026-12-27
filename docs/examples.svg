@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 225" width="1024" height="225" role="img" aria-labelledby="t d">
+  <title id="t">Three sample activities</title>
+  <desc id="d">Free-roaming with music, a mission with paused audio and a menu with build information.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" x2="1" y1="0" y2=".8">
+      <stop stop-color="#292147"/><stop offset=".58" stop-color="#17172d"/><stop offset="1" stop-color="#101d29"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#ff9fc6"/><stop offset=".62" stop-color="#b095ff"/><stop offset="1" stop-color="#63eed5"/>
+    </linearGradient>
+    <g id="track" fill="none" stroke="url(#wave)" stroke-width="3" stroke-linecap="round">
+      <path d="M0 0H21l7 -9 9 23 12 -36 12 41 9 -27 7 8h14l6 -6 7 12 9 -20 8 27 7 -13 6 4h19l6 -11 9 17 6 -8 9 2H211"/>
+    </g>
+  </defs>
+  <rect width="1024" height="225" fill="url(#night)" rx="20"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fbfaff">
+    <text x="32" y="36" font-size="14" font-weight="700" letter-spacing="2.7" fill="#c6b3ff">ACTIVITY PREVIEW</text>
+    <g opacity=".68" transform="translate(773 29) scale(1 .64)"><use href="#track"/></g>
+    <g fill="#111320" stroke="#ffffff" stroke-opacity=".1">
+      <rect x="22" y="58" width="316" height="145" rx="14"/>
+      <rect x="354" y="58" width="316" height="145" rx="14"/>
+      <rect x="686" y="58" width="316" height="145" rx="14"/>
+    </g>
+    <g font-size="13" font-weight="700" letter-spacing="1.7">
+      <text x="44" y="89" fill="#65ecd3">01   /   IN THE CAR</text>
+      <text x="376" y="89" fill="#ff9fc6">02   /   ON A MISSION</text>
+      <text x="708" y="89" fill="#c6b3ff">03   /   IN MENUS</text>
+    </g>
+    <g font-size="18" font-weight="600">
+      <text x="44" y="124">Jason &amp; Lucia • Free-Roaming</text>
+      <text x="376" y="124">Jason • On a Mission</text>
+      <text x="708" y="124">In menus</text>
+    </g>
+    <g font-size="17" fill="#cdcce0">
+      <text x="44" y="151">Midnight Coast — Harbor Lights</text>
+      <text x="376" y="151">Paused • Vice Air</text>
+      <text x="708" y="151">Vodka Continued 1.1.2 • 4K</text>
+    </g>
+    <g font-size="14" fill="#a29ebf">
+      <text x="44" y="182">YouTube Music</text>
+      <text x="376" y="182">00:28:14 elapsed</text>
+      <text x="708" y="182">60 FPS (≈120 FG)</text>
+    </g>
+  </g>
+</svg>

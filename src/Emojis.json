@@ -1,0 +1,17 @@
+{
+  "emojis": {
+    "gameplay": {
+      "free_roam": "🌴",
+      "mission": "🎯",
+      "menu": "⚙️",
+      "loading": "⏳",
+      "afk": "💤"
+    },
+    "audio": {
+      "vice_air": "📻",
+      "youtube_music": "🎵",
+      "paused": "⏸️",
+      "off": "🔇"
+    }
+  }
+}
