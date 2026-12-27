@@ -17,9 +17,11 @@ internal static class BridgeProbe
         fields.WriteArray(offset, bytes, 0, bytes.Length);
     }
 
-    static int Main()
+    static int Main(string[] args)
     {
-        if (Console.OpenStandardInput().ReadByte() != 1) return 1;
+        if (args.Length != 1 || !args[0].StartsWith(@"Local\VodkaProbeTest-", StringComparison.Ordinal)) return 1;
+        using (var ready = EventWaitHandle.OpenExisting(args[0]))
+            if (!ready.WaitOne(10000)) return 2;
         int pid = Process.GetCurrentProcess().Id;
         using (var file = MemoryMappedFile.OpenExisting(@"Local\ViceAirPresence5-" + pid))
         using (var fields = file.CreateViewAccessor(0, 912))

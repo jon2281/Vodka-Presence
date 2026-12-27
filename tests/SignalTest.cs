@@ -67,14 +67,16 @@ class SignalTest {
             a.Observe("[INFO] media: Spotify: using the player 'browser.exe'",DateTime.UtcNow);
             Check(!a.Routed,"no other browser");
         }
-        var pi=new ProcessStartInfo(Path.GetFullPath("BridgeProbe.exe")){UseShellExecute=false,RedirectStandardInput=true,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
+        string go=@"Local\VodkaProbeTest-"+Guid.NewGuid().ToString("N");
+        var pi=new ProcessStartInfo(Path.GetFullPath("BridgeProbe.exe"),go){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
+        using(var ready=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,go))
         using(var worker=Process.Start(pi))
         using(var sig=new Signal(worker.Id,".",DateTime.UtcNow))
         using(var file=MemoryMappedFile.OpenExisting(@"Local\ViceAirPresence5-"+worker.Id))
         using(var f=file.CreateViewAccessor()){
-            // A byte handshake avoids console code-page and UTF-8 preamble differences on runners.
-            using(var ready=worker.StandardInput.BaseStream){ready.WriteByte(1);}
-            Check(worker.WaitForExit(10000),"synthetic bridge publisher timeout");
+            // Signal only once the cross-process mapping exists. No console encoding dependency.
+            ready.Set();
+            Check(worker.WaitForExit(12000),"synthetic bridge publisher timeout");
             Check(worker.ExitCode==0,"synthetic bridge publisher exit code "+worker.ExitCode);
             sig.Update(opt);
             Func<Display> live=()=>Display.Render(opt,sig.Actor,sig.Mode,sig.Menu,sig.Audio,"In game","Vodka 0.9.2","","",false);
