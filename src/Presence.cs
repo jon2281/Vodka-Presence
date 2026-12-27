@@ -10,7 +10,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Vodka Presence")]
 [assembly: AssemblyDescription("Local GTA VI activity for Vodka")]
-[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.4.1.0")]
 
 internal static class Presence
 {

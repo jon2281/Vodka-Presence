@@ -47,7 +47,7 @@
  <DockPanel Margin="22,16,22,14">
   <Grid DockPanel.Dock="Top" Margin="1,0,1,14">
    <StackPanel>
-    <TextBlock FontSize="23" FontWeight="SemiBold" Text="Vodka Presence  3.4"/>
+    <TextBlock FontSize="23" FontWeight="SemiBold" Text="Vodka Presence  3.4.1"/>
     <TextBlock Style="{StaticResource Sub}" Name="Status" Text="Waiting for gameplay" TextTrimming="CharacterEllipsis" MaxWidth="415" HorizontalAlignment="Left"/>
    </StackPanel>
    <CheckBox Name="Enabled" Content="Share on Discord" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
