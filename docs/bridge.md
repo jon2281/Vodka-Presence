@@ -25,3 +25,16 @@ The v5 mapping is named `Local\ViceAirPresence5-<pid>` and uses the current game
 The reader checks the sequence before and after the copy and validates the process ID and marker. Regular samples expire after 6.5 seconds. A newer menu pulse can confirm a menu for up to 2.8 seconds. Unrecognized values are discarded. The legacy v4 reader has fewer fields.
 
 Shared memory is local to the Windows session. Discord visibility is controlled separately by the companion. Disable the fields you want to keep off your profile. For bug reports, describe which fields went missing and whether you were playing or paused. Omit raw packets, paths, song history and logs.
+
+## Optional R5.3 signals
+
+Vice Air R5.3 keeps the v5 record. It publishes two smaller maps for additional detail. Both use the same sequence, PID and tick layout at bytes 0–15 as v5. The companion requires a fresh v5 sample with the same timestamp. A pause or missing field suppresses the extra details.
+
+| Map | Bytes | Fields from offset 16, each a 32-bit integer |
+| --- | --- | --- |
+| Local\ViceAirPresence6-&lt;pid&gt; | 48 | Marker 0x36534156, stars, pursuit, health percent, transport, hour, weather, active character |
+| Local\ViceAirPresence7-&lt;pid&gt; | 32 | Marker 0x37534156, speed in cm/s, refined transport, active character |
+
+The v7 packet must agree with the v6 character and transport. Speed −1 means unavailable. A real zero is a stopped vehicle. Plane and helicopter refine the older aircraft category. No coordinates, mission names or objectives are used. The companion can fall back to v5 when the newer maps are absent.
+
+[What we tested](ROADMAP.md)

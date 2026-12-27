@@ -10,7 +10,11 @@ internal sealed class Signal : IDisposable {
     [DllImport("kernel32.dll")] internal static extern ulong GetTickCount64();
     readonly int pid;
     readonly LiveAudio fallback;
-    readonly Channel primary, prior;
+    readonly Channel primary, prior, extension, motion;
+    internal bool HasMotion { get; private set; }
+    internal ActivityData Extra;
+    internal bool HasExtension { get; private set; }
+    internal bool Fresh { get; private set; }
     internal int Actor,Mode,Menu;
     internal AudioInfo Audio=new AudioInfo();
     internal bool SeenBridge,Current;
@@ -31,6 +35,15 @@ internal sealed class Signal : IDisposable {
                 map=MemoryMappedFile.CreateOrOpen(@"Local\ViceAirPresence"+version+"-"+pid,size,MemoryMappedFileAccess.ReadWrite);
                 reader=map.CreateViewAccessor(0,size,MemoryMappedFileAccess.Read);
             }catch{}
+        }
+        // Peek only the committed v5 sequence while waiting. A real read still
+        // verifies identity, seqlock, menu, actor, freshness and all three ticks.
+        internal bool HasNewFrame(){
+            try{
+                if(reader==null)return false;
+                int seq=reader.ReadInt32(0);
+                return seq!=0 && (seq&1)==0 && seq!=Number(0);
+            }catch{return false;}
         }
         internal string Decode(int at,int size){
             int end=Array.IndexOf<byte>(bytes,0,at,size);
@@ -62,10 +75,14 @@ internal sealed class Signal : IDisposable {
     }
     internal Signal(int game,string folder,DateTime start) {
         pid=game; fallback=new LiveAudio(folder,start);
+        motion=new Channel(7,32,pid);
+        extension=new Channel(6,48,pid);
         primary=new Channel(5,912,pid); prior=new Channel(4,392,pid);
     }
+    internal bool MotionChanged {get{return primary.HasNewFrame();}}
+    internal bool InVehicle {get{return HasMotion && Extra!=null && Extra.Transport>=2;}}
     internal void Update(Options options){
-        Actor=Mode=Menu=0; Audio=new AudioInfo();
+        Actor=Mode=Menu=0; Audio=new AudioInfo(); Extra=null;Fresh=false;
         try{
             Channel c=primary;
             if(primary.Read(0x35534156,pid))Current=true;
@@ -84,7 +101,15 @@ internal sealed class Signal : IDisposable {
             if(stamp>now || now-stamp>6500)return;
             int character=c.Number(20), mode=c.Number(24), phase=c.Number(28), source=c.Number(32), menu=Current?c.Number(900):0;
             if(character<0 || character>(Current?3:2) || mode<0 || mode>2 || phase<0 || phase>2 || source<0 || source>5 || menu<0 || menu>2)return;
-            Actor=character;Mode=mode;Menu=menu;
+            Actor=character;Mode=mode;Menu=menu;Fresh=true;
+            if(Current && menu==0 && character!=0 && extension.Read(0x36534156,pid)) {
+                Extra=ActivityData.Decode(extension.bytes,stamp,character);
+                if(Extra!=null){
+                    HasExtension=true;
+                    if(motion.Read(0x37534156,pid) && Extra.ReadMotion(motion.bytes,stamp))
+                        HasMotion=true;
+                }
+            }
             if((source==1 && !options.YouTube) || !(options.Track||options.Artist||options.Station))return;
             if(phase==0){Audio.Off=Current && character!=0 && menu==0;return;}
             if(phase==1){Audio=new AudioInfo(1,source);return;}
@@ -100,5 +125,5 @@ internal sealed class Signal : IDisposable {
             Audio=new AudioInfo(2,source,station,artist,track);
         }catch{Audio=new AudioInfo();}
     }
-    public void Dispose(){primary.Dispose();prior.Dispose();fallback.Dispose();}
+    public void Dispose(){motion.Dispose();extension.Dispose();primary.Dispose();prior.Dispose();fallback.Dispose();}
 }

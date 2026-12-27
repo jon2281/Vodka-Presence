@@ -22,14 +22,14 @@ internal static class OptionsTest
         string emoji = Path.Combine(root, "Emoji.txt");
         const string marts = "123456789012345678", oraspong = "234567890123456789";
         var options = Options.Load(file);
-        Check(options.Enabled && options.Track && options.Artist && options.Station && options.YouTube &&
+        Check(!options.Enabled && options.Track && options.Artist && options.Station && options.YouTube &&
               options.Character && options.Mode && options.Emojis && options.Artwork && options.Performance &&
               options.Elapsed && options.Build && options.AutoBuild && !options.StartWithWindows, "initial defaults");
         Check(options.Marts == "" && options.Oraspong == "" && options.Folder == "", "empty optional strings");
         Check(options.Matches("anything"), "automatic selection");
         var copy = options.Copy();
-        copy.Enabled = false;
-        Check(options.Enabled && !copy.Enabled, "independent copy");
+        copy.Enabled = true;
+        Check(!options.Enabled && copy.Enabled, "independent copy");
         File.WriteAllText(emoji, "marts=bad\r\noraspong=①②③\r\n");
         options = Options.Load(file);
         Check(options.Marts == "" && options.Oraspong == "", "unsafe legacy IDs ignored");
@@ -57,6 +57,7 @@ internal static class OptionsTest
         Check(Options.ResolveFolder(fake) == "", "unrelated executable");
         Check(Options.ResolveFolder(null) == "" && Options.ResolveFolder(".") == "" &&
               Options.ResolveFolder("bad\0path") == "" && Options.ResolveFolder("C:foo") == "", "invalid paths");
+        options.Enabled = true;
         options.AutoBuild = false;
         options.Folder = build;
         options.Track = options.Station = options.Mode = options.Emojis = options.Elapsed = false;

@@ -63,7 +63,7 @@ try {
         if ($LASTEXITCODE) { throw 'Synthetic bridge build failed.' }
 
         $tests = @('FormatTest', 'FrameRatesTest', 'SignalTest', 'SettingsTest',
-                   'OptionsTest', 'SessionTest', 'PresencePipeTest')
+                   'OptionsTest', 'SessionTest', 'PresencePipeTest', 'ActivityTest', 'MotionTest', 'RefreshTest')
         foreach ($test in $tests) {
             & $compiler @options /target:exe "/main:$test" "/out:$testOutput\$test.exe" @source "$PSScriptRoot\tests\$test.cs"
             if ($LASTEXITCODE) { throw "Could not build $test." }

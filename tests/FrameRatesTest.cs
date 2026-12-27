@@ -86,7 +86,7 @@ internal class FrameRatesTest {
             var prefs=new Options();
             Func<Display> show=()=>Display.Render(prefs,1,2,0,new AudioInfo(2,1,"Custom","Test artist","Test track"),"In game","Vodka 0.9.2 • 4K","Xbox Series X"," • 60 FPS (≈120 FG)",false);
             var enabled=show();var json=new JavaScriptSerializer();
-            Assert(enabled.Badge.EndsWith("60 FPS (≈120 FG)") && !enabled.State.Contains("FPS") && !enabled.Details.Contains("FPS"),"badge only");
+            Assert(enabled.Badge.StartsWith("60 FPS (≈120 FG)") && !enabled.State.Contains("FPS") && !enabled.Details.Contains("FPS"),"badge only");
             Assert(json.Serialize(Presence.Activity(enabled,1,0,prefs)).Contains("120 FG"),"activity payload");
             prefs.Performance=false;
             Assert(!json.Serialize(Presence.Activity(show(),1,0,prefs)).Contains("FPS"),"toggle hides both");

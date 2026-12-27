@@ -10,7 +10,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Vodka Presence")]
 [assembly: AssemblyDescription("Local GTA VI activity for Vodka")]
-[assembly: AssemblyVersion("3.4.1.0")]
+[assembly: AssemblyVersion("3.5.2.0")]
 
 internal static class Presence
 {
@@ -31,7 +31,7 @@ internal static class Presence
         return badge;
     }
     static readonly string prefsPath=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Settings.json");
-    internal static volatile Options Preferences=new Options();
+    internal static volatile Options Preferences=new Options { Enabled=false };
     internal static volatile string ActiveFolder="";
     internal static string StatusLine {get{return status;}}
     static readonly AutoResetEvent changed=new AutoResetEvent(false);
@@ -48,10 +48,10 @@ internal static class Presence
         if(start)Startup(next.StartWithWindows);
         try {next.Save(prefsPath);} catch {
             if(start)Startup(before.StartWithWindows);
-            if(!next.Enabled){Preferences=next;changed.Set();}
+            if(!next.Enabled){Preferences=next;Preview.Clear();changed.Set();}
             throw;
         }
-        Preferences=next;changed.Set();
+        Preferences=next;Preview.Clear();changed.Set();
     }
     static readonly string log = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Presence.log");
     static readonly ManualResetEvent stopping = new ManualResetEvent(false);
@@ -74,18 +74,18 @@ internal static class Presence
     }
     internal static object Activity(Display view, long epoch, int level, Options p)
     {
-        if(!p.Enabled)return null;
+        if(!p.Enabled || view==null || view.IsSimulation || string.IsNullOrWhiteSpace(view.Details))return null;
         var data = new Dictionary<string,object> {{"type",0},{"details",view.Details},{"instance",false}};
         if(view.State!="") data["state"]=view.State;
-        if(p.Elapsed)data["timestamps"]=new { start=epoch };
-        if(p.Artwork && level<2){
+        if(p.Elapsed && !p.Minimal)data["timestamps"]=new { start=epoch };
+        if(p.Artwork && !p.Minimal && level<2){
             var assets=new Dictionary<string,string>();
             assets["large_image"]=cover;
-            assets["large_text"]=view.Hover;
+            if(view.Hover!="")assets["large_text"]=view.Hover;
             if(level==0){
                 assets["large_url"]=profile;
                 assets["small_image"]=Emoji(view.Actor,new[]{"marts="+p.Marts,"oraspong="+p.Oraspong});
-                assets["small_text"]=view.Badge;
+                if(view.Badge!="")assets["small_text"]=view.Badge;
             }
             data["assets"]=assets;
         }
@@ -113,6 +113,16 @@ internal static class Presence
         try { rpc.Dispose(); } catch { }
         rpc = null;
     }
+    internal static int WaitForReading(WaitHandle[] signals,int delay,Func<bool> fresh) {
+        if(fresh==null)return WaitHandle.WaitAny(signals,delay);
+        var timer=Stopwatch.StartNew();
+        for(;;) {
+            int remaining=delay-(int)timer.ElapsedMilliseconds;
+            if(remaining<=0)return WaitHandle.WaitTimeout;
+            int result=WaitHandle.WaitAny(signals,Math.Min(250,remaining));
+            if(result!=WaitHandle.WaitTimeout || fresh())return result;
+        }
+    }
     static void Watch()
     {
         Session game = null;
@@ -129,27 +139,25 @@ internal static class Presence
         try {
             while (!stopping.WaitOne(0)) {
                 long tick = clock.ElapsedMilliseconds;
+                int interval=(int)PublicationGate.Interval;
+                bool publishing=false;
                 try {
                     var p=Preferences;
+                    // An interval change alone needs no Discord clear or new connection.
+                    if(active!=p && !refresh && p.SameDisclosure(active))active=p;
                     if (active!=p || refresh) {
-                        bool buildChange=active==null || p.AutoBuild!=active.AutoBuild || p.Folder!=active.Folder;
-                        if(!p.Enabled || buildChange || refresh) {
-                            Release(ref rpc,game,true);
-                            if(game!=null && (!p.Enabled || !p.Matches(game.Folder))) {game.Dispose();game=null;ActiveFolder="";}
-                        }
+                        Preview.Clear();
+                        // Clear the prior connection before applying a new privacy policy.
+                        Release(ref rpc,game,true);
+                        if(game!=null && !p.Matches(game.Folder)) {game.Dispose();game=null;ActiveFolder="";}
                         active=p;level=0;sent=null;connect=0;scan=0;refresh=false;
                         detail="Applying settings";extra="";status="Updating presence";
                     }
-                    if(!p.Enabled){
-                        status="Sharing is off";detail="Discord activity is disabled";extra="Open Settings to resume";
-                        int signalOff=WaitHandle.WaitAny(signals,3000);
-                        if(signalOff==0)break;
-                        continue;
-                    }
+                    // Keep the live inspector available locally, without any Discord IPC.
 
                     if (game != null && game.Exited) {
                         Release(ref rpc, game, true);
-                        game.Dispose(); game = null;
+                        game.Dispose(); game = null;Preview.Clear();
                         scan = 0;
                         Log("Game ended. Watching for the next build.");
                     }
@@ -161,52 +169,69 @@ internal static class Presence
                             if (game != null) game.Dispose();
                             game = next;ActiveFolder=next.Folder;
                             sent = null; level = 0; updates = 0; connect = 0; backoff = 2;
-                            Log("GTA VI detected. " + game.Summary + (game.FromLog ? " (session log)" : " (process metadata)") + ". Timer uses process start.");
+                            Log("Game detected.");
                         }
                     }
                     if (game == null) {
-                        ActiveFolder="";status = p.AutoBuild?"Waiting for GTA VI":"Waiting for selected build"; detail = p.AutoBuild?"Start any Vodka build to connect":"Start GTA VI in your selected folder"; extra = "Watching for a game";
+                        Preview.Clear();ActiveFolder="";status = !p.Enabled?"Sharing off · waiting for game":p.AutoBuild?"Waiting for GTA VI":"Waiting for selected build"; detail = p.AutoBuild?"Start any Vodka build to connect":"Start GTA VI in your selected folder"; extra = "Watching for a game";
                     } else {
                         Display view=game.Sample(DateTime.UtcNow,p);
-                        string state=view.State;
-                        if (rpc == null && tick >= connect) {
-                            status = "Connecting to Discord";
-                            rpc = Connect();
-                            if (rpc == null) {
-                                connect = tick + backoff * 1000;
-                                backoff = Math.Min(15, backoff * 2);
-                                Log("Waiting for local Discord.");
-                            } else {
-                                sent = null;
-                                Log("Discord READY.");
-                            }
-                        }
-                        if (rpc == null) {
-                            status = "Waiting for Discord"; detail = view.Details; extra = "Retrying automatically";
+                        Preview.Update(view,game.DiagnosticsFor(p),game.Extended,p,game.Motion);
+                        if(!p.Enabled || Preferences!=p) {
+                            status="Local preview · sharing off";detail=view.Details;extra=game.Diagnostics;
                         } else {
-                            rpc.Poll();
-                            string keyNow = view.Details+"|"+view.Badge+"|"+view.Hover+"|"+state;
-                            if (level > 0 && tick >= nextFull) { level = 0; sent = null; }
-                            long age = tick - lastSent;
-                            if (Preferences==p && !game.Exited && gate.Ready(clock.ElapsedMilliseconds) &&
-                                (sent == null || keyNow!=sent || age>=60000)) {
-                                gate.Mark(clock.ElapsedMilliseconds);
-                                string response = rpc.Set(game.Pid, Activity(view, game.Epoch, level, p));
-                                gate.Mark(clock.ElapsedMilliseconds);
-                                if (sent == null || updates < 3 || updates % 60 == 0) {
-                                    string kind = sent == null ? "Connected" : sent == keyNow ? "Refresh" : "Updated";
-                                    Log(kind + " #" + (updates + 1) + " | " + response + " | " + game.Summary + " | " + game.Channel +
-                                        view.Fields + (rpc.BadgeTooltipConfirmed && game.Performance!="" ? " | "+game.Performance:""));
+                            if (rpc == null && tick >= connect) {
+                                status = "Connecting to Discord";
+                                rpc = Connect();
+                                if (rpc == null) {
+                                    connect = tick + backoff * 1000;
+                                    backoff = Math.Min(15, backoff * 2);
+                                    Log("Waiting for local Discord.");
+                                } else {
+                                    sent = null;
+                                    Log("Discord READY.");
                                 }
-                                updates++; lastSent = clock.ElapsedMilliseconds; sent = keyNow; backoff = 2;
-                                status = "Connected to Discord";
-                                detail = view.Details + (state==""?"":Environment.NewLine+state);
-                                extra = game.Channel + (rpc.BadgeTooltipConfirmed && game.Performance!=""?" | "+game.Performance:"") + (!p.Artwork?"":rpc.ImageConfirmed?" | Artwork":" | Image unconfirmed");
+                            }
+                            if (rpc == null) {
+                                status = "Waiting for Discord"; detail = view.Details; extra = "Retrying automatically";
+                            } else {
+                                rpc.Poll();
+                                // A handshake or reconnect can take seconds. Re-read rather
+                                // than publishing the card sampled before the connection.
+                                if(sent==null || clock.ElapsedMilliseconds-tick>500){
+                                    view=game.Sample(DateTime.UtcNow,p);
+                                    Preview.Update(view,game.DiagnosticsFor(p),game.Extended,p,game.Motion);
+                                }
+                                string state=view.State;
+                                string keyNow = view.Actor+"|"+view.Details+"|"+view.Badge+"|"+view.Hover+"|"+state;
+                                if (level > 0 && tick >= nextFull) { level = 0; sent = null; }
+                                long age = tick - lastSent;
+                                string speed=view.VisibleSpeed(level);
+                                interval=gate.Target(clock.ElapsedMilliseconds,speed,p,sent!=null);
+                                if (!view.IsSimulation && Preferences==p && !game.Exited && gate.Ready(clock.ElapsedMilliseconds,interval) &&
+                                    (sent == null || keyNow!=sent || age>=60000)) {
+                                    gate.Mark(clock.ElapsedMilliseconds);
+                                    publishing=true;
+                                    string response = rpc.Set(game.Pid, Activity(view, game.Epoch, level, p));
+                                    publishing=false;
+                                    gate.Accepted(clock.ElapsedMilliseconds,speed);
+                                    interval=(int)PublicationGate.Interval;
+                                    if (sent == null || updates < 3 || updates % 60 == 0) {
+                                        string kind = sent == null ? "Connected" : sent == keyNow ? "Refresh" : "Updated";
+                                        Log(kind + " #" + (updates + 1) + " | " + response);
+                                    }
+                                    updates++; lastSent = clock.ElapsedMilliseconds; sent = keyNow; backoff = 2;
+                                    status = "Connected to Discord";
+                                    detail = view.Details + (state==""?"":Environment.NewLine+state);
+                                    extra = game.Channel + (rpc.BadgeTooltipConfirmed && game.Performance!=""?" | "+game.Performance:"") + (!p.Artwork?"":rpc.ImageConfirmed?" | Artwork":" | Image unconfirmed");
+                                }
                             }
                         }
                     }
                 } catch (Exception problem) {
+                    Preview.Clear();
                     Rpc.Rejected rejection = problem as Rpc.Rejected;
+                    if(publishing || rejection!=null)gate.Failed(clock.ElapsedMilliseconds);
                     if (rejection != null) {
                         Log("Discord rejected activity (" + rejection.Code + ").");
                         if (level < 2 && (rejection.Code == 4000 || rejection.Code == 50035 || rejection.Code == 4002)) {
@@ -218,13 +243,17 @@ internal static class Presence
                     connect = clock.ElapsedMilliseconds + backoff * 1000;
                     backoff = Math.Min(15, backoff * 2);
                 }
-                int signal = WaitHandle.WaitAny(signals, gate.SleepMs(clock.ElapsedMilliseconds));
+                Func<bool> fresh=null;
+                if(game!=null && active!=null && active.QuickPreview && game.InVehicle)
+                    fresh=()=>game.MotionChanged;
+                int signal = WaitForReading(signals,gate.SleepMs(clock.ElapsedMilliseconds,interval),fresh);
                 if (signal == 0) break;
                 refresh = signal == 1;
             }
         } finally {
             Release(ref rpc, game, true);
             if (game != null) game.Dispose();
+            Preview.Clear();
             Log("Watcher stopped.");
         }
     }
@@ -271,7 +300,8 @@ internal static class Presence
                     if (quit.WaitOne(0) || !thread.IsAlive) { Application.Exit(); return; }
                     if (show.WaitOne(0)) showStatus();
                     if (retry.WaitOne(0)) reconnect.Set();
-                    string tooltip = "Vodka  •  " + status;
+                    string tooltip = "Vodka Presence  •  " + status;
+                    if(tooltip.Length>63)tooltip=tooltip.Substring(0,63);
                     if (tray.Text != tooltip) tray.Text = tooltip;
                     heading.Text = status; state.Text = detail; image.Text = extra;
                 };

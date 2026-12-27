@@ -202,6 +202,34 @@ internal sealed class Session : IDisposable
     readonly string folder;
     readonly RadioUi radio;
     readonly Signal live;
+    readonly ActivityFilter filter=new ActivityFilter();
+    internal bool Extended {get{return live.HasExtension;}}
+    internal bool Motion {get{return live.HasMotion;}}
+    internal bool MotionChanged {get{return live.MotionChanged;}}
+    internal bool InVehicle {get{return live.InVehicle;}}
+    internal string DiagnosticsFor(Options p){
+        if(p.Minimal || live.Extra==null || live.Menu!=0)return Diagnostics;
+        var data=live.Extra;
+        if(data.ActiveActor==0)return "Vice Air v6  ·  Waiting for active gameplay";
+        var labels=new List<string>{live.HasMotion?"Vice Air v7":"Vice Air v6"};
+        if(p.Wanted && data.Stars>=0){
+            labels.Add(data.Stars+" wanted "+(data.Stars==1?"star":"stars"));
+            if(data.Pursuit)labels.Add("pursuit confirmed");
+        }
+        if(p.Character && p.Health && data.Health>=0)labels.Add("HP "+data.Health+"%");
+        if(p.TimeOfDay && data.Hour>=0)labels.Add(data.Hour.ToString("00")+":00 in game");
+        return string.Join("  ·  ",labels);
+    }
+    internal string Diagnostics {
+        get {
+            if(live.Menu!=0)return "Menu detected. Gameplay readings are hidden.";
+            if(live.Extra!=null)return "Vice Air v5 + v6  ·  Fresh gameplay readings";
+            if(!live.Fresh && live.SeenBridge)return "Waiting for a fresh game frame. Old readings are hidden.";
+            if(live.HasExtension)return "Vice Air v5  ·  Waiting for a matching v6 frame";
+            if(live.Current)return "Vice Air v5  ·  Extra readings need the optional v6 radio build.";
+            return live.SeenBridge?"Vice Air v4  ·  Compatibility mode":"Waiting for Vice Air  ·  No gameplay readings yet";
+        }
+    }
     readonly Idle idle = new Idle();
     internal string Performance {get; private set;}
     internal Display View=new Display();
@@ -285,7 +313,11 @@ internal sealed class Session : IDisposable
         else Performance=rates.Sample(now,game.MainWindowTitle,FrameRates.Foreground(game.Id),info.TitleMatched);
         if (screen == "") screen = (window == IntPtr.Zero && (now - started).TotalSeconds < 100) ? "Starting GTA VI" : "In game";
         if(live.Waiting)screen="Waiting for gameplay";
-        View=Display.Render(options,live.Actor,live.Mode,live.Menu,live.Audio,screen,Summary,info.ConsoleMode,Performance==""?"":" • "+Performance,minimized,idle.Check(options.ShowAfk));
+        bool away=idle.Check(options.ShowAfk);
+        bool loading=screen=="Waiting for gameplay" || screen=="Starting GTA VI";
+        var activity=filter.Observe(live.Extra,(long)Signal.GetTickCount64(),away || minimized || loading || live.Menu!=0);
+        activity.Loading=loading;
+        View=Display.Render(options,live.Actor,live.Mode,live.Menu,live.Audio,screen,Summary,info.ConsoleMode,Performance==""?"":" • "+Performance,minimized,away,activity);
         return View;
     }
     public void Dispose() { live.Dispose(); game.Dispose(); }

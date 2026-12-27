@@ -2,28 +2,32 @@
 <h1 align="center">Vodka Presence</h1>
 <p align="center">Spoiler-free Discord Rich Presence for Vodka and Vodka Continued on Windows.</p>
 <p align="center">
-  <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.4.1/Vodka-Presence-3.4.1-Windows-x64.zip"><strong>Download for Windows x64 · v3.4.1</strong></a>
-  &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.4.1/Vodka-Presence-3.4.1-Windows-x64.zip"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
+  <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><strong>Download for Windows x64 · v3.5.2</strong></a>
+  &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
 </p>
 <p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a></p>
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
+**New in 3.5.2** · Preview the live card, choose which driving and character details to share, and keep your sharing choice between sessions. [Release testing and next steps](docs/ROADMAP.md)
+
 ## First run
 
 1. **Open Discord desktop.** Enable activity sharing in Discord's Activity Privacy settings. You can still use the switches below to hide individual details.
-2. **Extract the Windows ZIP** into a writable folder. Start `VodkaPresence.exe` and choose what to share. The app runs separately from the game's plugins. You can run it before or after launching the game.
+2. **Extract the Windows ZIP** into a writable folder. Open **VodkaPresence.exe**, choose **Live game** and enable **Share live game on Discord** when ready. New installations start with sharing off. The app remembers your choice. The app runs separately from the game's plugins. You can run it before or after launching the game.
 3. **Leave Detect automatically on** to follow the running build. To pin a build, select **Choose build…** and pick its runner or launcher. The launcher alone won't start the session timer.
 4. **Press Done** to leave the app in the system tray. Start a game and check your Discord profile. Allow at least 15 seconds after a track or activity changes. Double-click the tray icon to reopen Settings.
 
 <details>
-<summary><strong>Settings guide</strong> · Select Next scene to preview different combinations</summary>
+<summary><strong>Settings guide</strong> · Select Next to preview different combinations</summary>
 
 <p><img src="docs/settings.png" alt="Settings showing automatic build detection, activity sharing, optional track details, FPS and startup switches" width="620"></p>
 
-The preview uses fictional examples. Changes save immediately. **Share on Discord** controls the entire activity. **Start with Windows** is optional and off by default. Turn off **Track title**, **Artist** and **Radio station** together to hide all music details.
+The preview uses fictional examples. Changes save immediately. **Share live game on Discord** controls the entire activity. **Start with Windows** is optional and off by default. Turn off **Track title**, **Artist** and **Radio station** together to hide all music details.
 
 </details>
+
+**Updating from 3.4?** Exit the previous tray app first and extract into the same folder. Keep your Settings.json. Review the new activity switches after upgrading. New gameplay fields start off for existing 3.4 users.
 
 ## What appears on Discord
 
@@ -31,12 +35,14 @@ The preview uses fictional examples. Changes save immediately. **Share on Discor
 | --- | --- |
 | Session timer and build | A supported runner is playing GTA VI. Build and resolution come from current session evidence when available. |
 | Character and activity | The optional [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) v5 bridge can confirm Jason, Lucia or both together, free-roaming, missions and menus. Unknown values stay generic. |
+| Travel and speed | With [Vice Air R5.3](https://github.com/jon2281/Vice-Air-Radio), show walking or a vehicle type and speed in mph or km/h. Speed updates target 5, 10 or 15 seconds when the value changes. Fast local refresh checks for new readings more often. Discord may cache the last card. |
+| Activity and health | Optional wanted stars, detected pursuits, health and low-health alerts, weather and time of day use matching game readings. Missing data stays hidden. |
 | Music | The bridge provides supported station and song tags. With some older radio builds, a matching Vice Air route and a single recognized Windows player can supply YouTube Music or Spotify details. |
 | Long song titles | The audio line targets 38 characters. The station moves to the large artwork tooltip when space runs out. The app trims common video labels and cuts long names at word boundaries where possible. |
 | FPS and frame generation | Fresh runner telemetry feeds a 15-second average. The small badge shows base FPS and, when supported, an **estimated** generated rate marked ≈. Missing readings are omitted. With artwork off, FPS appears only where it fits. |
 | AFK | After five minutes without detected input, the app can hide music and character details and show AFK. You can disable this for long scenes. |
 
-The app never uses mission names, objectives or locations as gameplay text. Song and station names come from your media, so turn off those fields if your tags contain private information. [How the local bridge works](docs/bridge.md)
+**Minimal mode** keeps the focus on your chosen character and music. All 25 examples are private. Fields marked **Sample** are only demonstrations, including chapter and hangout scenes. The app never uses mission names, objectives or locations as gameplay text. Song and station names come from your media, so turn off those fields if your tags contain private information. [How the local bridge works](docs/bridge.md)
 
 ## Troubleshooting
 
@@ -53,7 +59,7 @@ The app checks local runner processes, session logs, game and radio signals, idl
 
 ## Build and test
 
-Use 64-bit Windows, .NET Framework 4.8 and a Windows 10 or 11 SDK. From PowerShell in the project root, run `.\Build.ps1`. The script compiles the app, runs seven offline suites and writes `dist\VodkaPresence.exe` and `dist\SHA256SUMS.txt`. To choose an SDK explicitly, pass `-WindowsMetadata` with its full UnionMetadata Windows.winmd path.
+Use 64-bit Windows, .NET Framework 4.8 and a Windows 10 or 11 SDK. From PowerShell in the project root, run `.\Build.ps1`. The script compiles the app, runs ten offline suites and writes `dist\VodkaPresence.exe` and `dist\SHA256SUMS.txt`. To choose an SDK explicitly, pass `-WindowsMetadata` with its full UnionMetadata Windows.winmd path.
 
 The tests cover build detection, formatting, privacy switches, the Settings window, simulated radio packets, frame-rate telemetry and a mock Discord pipe. They do not require the game or connect to a Discord account. The Windows build is unsigned.
 

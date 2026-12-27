@@ -131,15 +131,37 @@ internal sealed class FrameRates {
     }
 }
 
-// The one RPC publication gate also covers settings changes, retries, and build switches.
-// Clearing activity for a stopped game or disabled sharing remains immediate.
+// A single gate covers every non-clear RPC, even over settings or game changes.
+// Only a change in a visible, rounded speed qualifies for the shorter interval.
 internal sealed class PublicationGate {
     internal const long Interval=15000;
-    long next;
-    internal bool Ready(long now){return now>=next;}
-    internal void Mark(long now){next=now+Interval;}
-    internal int SleepMs(long now){
-        long delay=next-now;
+    long last=-Interval, slowUntil, retryAt;
+    string publishedSpeed="";
+    int failures;
+    long Due(int interval){
+        if(interval!=5000 && interval!=10000)interval=(int)Interval;
+        return Math.Max(retryAt,last+interval);
+    }
+    internal int Target(long now,string current,Options options,bool connected) {
+        if(!connected || options==null || !options.Enabled || !options.Vehicle || !options.Speed ||
+           options.Minimal || now<slowUntil || current==publishedSpeed)return (int)Interval;
+        // One last speed-aware update can clear a stale vehicle after getting out.
+        return options.SpeedInterval;
+    }
+    internal bool Ready(long now,int interval=15000){return now>=Due(interval);}
+    internal void Mark(long now){last=now;}
+    internal void Accepted(long now,string speed){
+        last=now;publishedSpeed=speed??"";failures=0;
+    }
+    internal void Failed(long now) {
+        // On any failed send, keep the normal cadence for at least five minutes.
+        // Repeated failures also give the client a longer quiet period.
+        failures=Math.Min(failures+1,4);
+        slowUntil=now+300000;
+        retryAt=now+Interval*(1<<(failures-1));
+    }
+    internal int SleepMs(long now,int interval=15000){
+        long delay=Due(interval)-now;
         return delay>0 && delay<1500?(int)delay:1500;
     }
 }

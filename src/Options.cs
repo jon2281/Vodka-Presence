@@ -11,6 +11,16 @@ internal sealed class Options
     public bool Enabled = true, Track = true, Artist = true, Station = true, YouTube = true;
     public bool Character = true, Mode = true, Emojis = true, Artwork = true;
     public bool Performance = true, Elapsed = true, Build = true, AutoBuild = true;
+    public bool Wanted=true, Specific=true, Chapter=true, Health=true, Hangout=false, Minimal=false;
+    public bool Vehicle=true, TimeOfDay=true, Weather=true;
+    public bool Speed=true, Metric=false;
+    public string LocalRefresh="Fast", DiscordRefresh="5s";
+    internal bool QuickPreview { get{return LocalRefresh=="Fast" && Vehicle && Speed && !Minimal;} }
+    internal int SpeedInterval {get{return DiscordRefresh=="5s"?5000:DiscordRefresh=="10s"?10000:15000;}}
+    bool RefreshValid() {
+        return (LocalRefresh=="Fast" || LocalRefresh=="Normal") &&
+               (DiscordRefresh=="5s" || DiscordRefresh=="10s" || DiscordRefresh=="15s");
+    }
     public bool StartWithWindows = false, ShowAfk = true;
     public string Folder = "", Marts = "", Oraspong = "";
 
@@ -24,6 +34,14 @@ internal sealed class Options
         @")(?:\s*,\s*(?<pair>" + Pair + @"))*\s*\}\s*\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     internal Options Copy() { return (Options)MemberwiseClone(); }
+    internal bool SameDisclosure(Options other){
+        if(other==null)return false;
+        foreach(var field in Fields) {
+            if(field.Name=="LocalRefresh" || field.Name=="DiscordRefresh")continue;
+            if(!object.Equals(field.GetValue(this),field.GetValue(other)))return false;
+        }
+        return true;
+    }
 
     static string Emoji(string value)
     {
@@ -99,7 +117,7 @@ internal sealed class Options
 
     static Options FirstRun(string directory)
     {
-        var result = new Options();
+        var result = new Options { Enabled = false };
         try {
             string legacy = Read(Path.Combine(directory, "Emoji.txt"));
             foreach (string line in legacy.Split('\n')) {
@@ -130,7 +148,22 @@ internal sealed class Options
                 var json = new JavaScriptSerializer { MaxJsonLength = SizeLimit, RecursionLimit = 3 };
                 var values = json.DeserializeObject(text) as Dictionary<string, object>;
                 if (values == null || values.Count != shape.Groups["pair"].Captures.Count) return Disabled();
-                // Accept exactly the previous settings schema, keeping every existing visibility choice.
+                // Upgrade only complete older schemas. Missing a single privacy key in a
+                // new settings file must never silently restore sharing.
+                string[] additions={"Wanted","Specific","Chapter","Health","Hangout","Minimal","Vehicle","TimeOfDay","Weather"};
+                bool legacy=!Array.Exists(additions,key=>values.ContainsKey(key));
+                if(legacy && (values.ContainsKey("Speed") || values.ContainsKey("Metric") ||
+                    values.ContainsKey("LocalRefresh") || values.ContainsKey("DiscordRefresh")))return Disabled();
+                if(!values.ContainsKey("LocalRefresh") && !values.ContainsKey("DiscordRefresh")){
+                    values.Add("LocalRefresh","Fast");values.Add("DiscordRefresh","5s");
+                }
+                if(!values.ContainsKey("Speed") && !values.ContainsKey("Metric")){
+                    // A full 3.5 file is valid. A partial speed pair fails closed below.
+                    values.Add("Speed",false);values.Add("Metric",false);
+                }
+                // Older users never chose to publish health, wanted level or
+                // movement. Preserve their original choices without revealing more.
+                if(legacy)foreach(string key in additions)values.Add(key,false);
                 if (values.Count == Fields.Length-1 && !values.ContainsKey("ShowAfk")) values.Add("ShowAfk", true);
                 if (values.Count != Fields.Length) return Disabled();
                 var result = new Options();
@@ -140,7 +173,7 @@ internal sealed class Options
                         return Disabled();
                     field.SetValue(result, value);
                 }
-                if (Emoji(result.Marts) != result.Marts || Emoji(result.Oraspong) != result.Oraspong ||
+                if (!result.RefreshValid() || Emoji(result.Marts) != result.Marts || Emoji(result.Oraspong) != result.Oraspong ||
                     (result.Folder != "" && Absolute(result.Folder) == "")) return Disabled();
                 result.Normalize();
                 return result;
@@ -152,6 +185,7 @@ internal sealed class Options
     {
         lock (Gate) {
             Options snapshot = Copy();
+            if(!snapshot.RefreshValid())throw new InvalidDataException("Unsupported refresh interval.");
             snapshot.Normalize();
             byte[] data = Utf8.GetBytes(new JavaScriptSerializer().Serialize(snapshot));
             if (data.Length > SizeLimit) throw new InvalidDataException();
