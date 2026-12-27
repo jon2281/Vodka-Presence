@@ -19,7 +19,7 @@ internal static class BridgeProbe
 
     static int Main()
     {
-        if (Console.ReadLine() != "1") return 1;
+        if (Console.OpenStandardInput().ReadByte() != 1) return 1;
         int pid = Process.GetCurrentProcess().Id;
         using (var file = MemoryMappedFile.OpenExisting(@"Local\ViceAirPresence5-" + pid))
         using (var fields = file.CreateViewAccessor(0, 912))

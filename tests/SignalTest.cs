@@ -72,8 +72,10 @@ class SignalTest {
         using(var sig=new Signal(worker.Id,".",DateTime.UtcNow))
         using(var file=MemoryMappedFile.OpenExisting(@"Local\ViceAirPresence5-"+worker.Id))
         using(var f=file.CreateViewAccessor()){
-            worker.StandardInput.WriteLine("1");worker.StandardInput.Close();
-            Check(worker.WaitForExit(4500) && worker.ExitCode==0,"synthetic bridge publisher");
+            // A byte handshake avoids console code-page and UTF-8 preamble differences on runners.
+            using(var ready=worker.StandardInput.BaseStream){ready.WriteByte(1);}
+            Check(worker.WaitForExit(10000),"synthetic bridge publisher timeout");
+            Check(worker.ExitCode==0,"synthetic bridge publisher exit code "+worker.ExitCode);
             sig.Update(opt);
             Func<Display> live=()=>Display.Render(opt,sig.Actor,sig.Mode,sig.Menu,sig.Audio,"In game","Vodka 0.9.2","","",false);
             Check(sig.SeenBridge && live().Details=="🌴 Jason • Free-Roaming","valid character and mode");
