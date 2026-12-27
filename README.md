@@ -1,7 +1,11 @@
 <p align="center"><img src="docs/mark.png" alt="" width="82"></p>
 <h1 align="center">Vodka Presence</h1>
 <p align="center">Spoiler-free Discord Rich Presence for Vodka and Vodka Continued on Windows.</p>
-<p align="center"><a href="https://github.com/jon2281/Vodka-Presence/releases/latest"><strong>Download for Windows x64</strong></a> · <a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a></p>
+<p align="center">
+  <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.4.1/Vodka-Presence-3.4.1-Windows-x64.zip"><strong>Download for Windows x64 · v3.4.1</strong></a>
+  &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.4.1/Vodka-Presence-3.4.1-Windows-x64.zip"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
+</p>
+<p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a></p>
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
@@ -12,7 +16,7 @@
 3. **Leave Detect automatically on** to follow the running build. To pin a build, select **Choose build…** and pick its runner or launcher. The launcher alone won't start the session timer.
 4. **Press Done** to leave the app in the system tray. Start a game and check your Discord profile. Allow at least 15 seconds after a track or activity changes. Double-click the tray icon to reopen Settings.
 
-<details open>
+<details>
 <summary><strong>Settings guide</strong> · Select Next scene to preview different combinations</summary>
 
 <p><img src="docs/settings.png" alt="Settings showing automatic build detection, activity sharing, optional track details, FPS and startup switches" width="620"></p>
@@ -26,7 +30,7 @@ The preview uses fictional examples. Changes save immediately. **Share on Discor
 | Feature | When it appears |
 | --- | --- |
 | Session timer and build | A supported runner is playing GTA VI. Build and resolution come from current session evidence when available. |
-| Character and activity | The optional [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) cutscene update with the v5 bridge can confirm Jason, Lucia or both together, free-roaming, missions and menus. Unknown values stay generic. |
+| Character and activity | The optional [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) v5 bridge can confirm Jason, Lucia or both together, free-roaming, missions and menus. Unknown values stay generic. |
 | Music | The bridge provides supported station and song tags. With some older radio builds, a matching Vice Air route and a single recognized Windows player can supply YouTube Music or Spotify details. |
 | Long song titles | The audio line targets 38 characters. The station moves to the large artwork tooltip when space runs out. The app trims common video labels and cuts long names at word boundaries where possible. |
 | FPS and frame generation | Fresh runner telemetry feeds a 15-second average. The small badge shows base FPS and, when supported, an **estimated** generated rate marked ≈. Missing readings are omitted. With artwork off, FPS appears only where it fits. |

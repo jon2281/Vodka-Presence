@@ -1,0 +1,47 @@
+name: Windows ZIP download counts
+on:
+  schedule:
+    - cron: '27 */6 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/downloads.py
+      - .github/workflows/downloads.yml
+
+concurrency:
+  group: download-counters
+permissions:
+  contents: read
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Count Windows ZIP downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/downloads.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: download-counts
+          path: generated
+      - name: Publish only changed counters on the separate badge branch
+        run: |
+          cp counts/*.svg generated/
+          cd generated
+          git add -- *.svg
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh download totals'
+            git push origin HEAD:download-counts
+          fi
