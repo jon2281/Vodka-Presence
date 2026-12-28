@@ -5,7 +5,7 @@
   <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><strong>Download for Windows x64 · v3.5.2</strong></a>
   &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
 </p>
-<p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a></p>
+<p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a> · <a href="https://github.com/jon2281/Vice-Rewind">Vice Rewind</a></p>
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
@@ -64,3 +64,7 @@ Use 64-bit Windows, .NET Framework 4.8 and a Windows 10 or 11 SDK. From PowerShe
 The tests cover build detection, formatting, privacy switches, the Settings window, simulated radio packets, frame-rate telemetry and a mock Discord pipe. They do not require the game or connect to a Discord account. The Windows build is unsigned.
 
 This is an independent community project. It includes no game files, music, saves or radio plugin.
+
+---
+
+**More by jon2281** · [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) for music and the phone player · [Vice Rewind](https://github.com/jon2281/Vice-Rewind) for offline gameplay rewind. Both are optional. Vodka Presence runs separately.
