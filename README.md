@@ -5,7 +5,7 @@
   <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><strong>Download for Windows x64 · v3.5.2</strong></a>
   &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
 </p>
-<p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/Vice-Air-Radio">Vice Air Radio</a> · <a href="https://github.com/jon2281/Vice-Rewind">Vice Rewind</a></p>
+<p align="center"><a href="#first-run">Set up</a> · <a href="#what-appears-on-discord">Features</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/latest">Release notes</a> · <a href="https://github.com/jon2281/GTA-6-Custom-Radio-Station">Vice Air Radio</a> · <a href="https://github.com/jon2281/Vice-Rewind-Source">Vice Rewind</a></p>
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
@@ -34,8 +34,8 @@ The preview uses fictional examples. Changes save immediately. **Share live game
 | Feature | When it appears |
 | --- | --- |
 | Session timer and build | A supported runner is playing GTA VI. Build and resolution come from current session evidence when available. |
-| Character and activity | The optional [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) v5 bridge can confirm Jason, Lucia or both together, free-roaming, missions and menus. Unknown values stay generic. |
-| Travel and speed | With [Vice Air R5.3](https://github.com/jon2281/Vice-Air-Radio), show walking or a vehicle type and speed in mph or km/h. Speed updates target 5, 10 or 15 seconds when the value changes. Fast local refresh checks for new readings more often. Discord may cache the last card. |
+| Character and activity | The optional [Vice Air Radio](https://github.com/jon2281/GTA-6-Custom-Radio-Station) v5 bridge can confirm Jason, Lucia or both together, free-roaming, missions and menus. Unknown values stay generic. |
+| Travel and speed | With [Vice Air R5.3 or later](https://github.com/jon2281/GTA-6-Custom-Radio-Station), show walking or a vehicle type and speed in mph or km/h. Speed updates target 5, 10 or 15 seconds when the value changes. Fast local refresh checks for new readings more often. Discord may cache the last card. |
 | Activity and health | Optional wanted stars, detected pursuits, health and low-health alerts, weather and time of day use matching game readings. Missing data stays hidden. |
 | Music | The bridge provides supported station and song tags. With some older radio builds, a matching Vice Air route and a single recognized Windows player can supply YouTube Music or Spotify details. |
 | Long song titles | The audio line targets 38 characters. The station moves to the large artwork tooltip when space runs out. The app trims common video labels and cuts long names at word boundaries where possible. |
@@ -67,4 +67,4 @@ This is an independent community project. It includes no game files, music, save
 
 ---
 
-**More by jon2281** · [Vice Air Radio](https://github.com/jon2281/Vice-Air-Radio) for music and the phone player · [Vice Rewind](https://github.com/jon2281/Vice-Rewind) for offline gameplay rewind. Both are optional. Vodka Presence runs separately.
+**More by jon2281** · [Vice Air Radio](https://github.com/jon2281/GTA-6-Custom-Radio-Station) for music and the phone player · [Vice Rewind](https://github.com/jon2281/Vice-Rewind-Source) for offline gameplay rewind. Both are optional. Vodka Presence runs separately.
