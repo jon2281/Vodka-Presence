@@ -73,4 +73,4 @@ This is an independent community project. It includes no game files, music, save
 
 ---
 
-**More by jon2281** · [Vice Air Radio](https://github.com/jon2281/GTA-6-Custom-Radio-Station) for music and the phone player · [Vice Rewind](https://github.com/jon2281/Vice-Rewind-Source) for offline gameplay rewind. Both are optional. Vodka Presence runs separately.
+**Optional companions** · [Vice Air Radio R5.5](https://github.com/jon2281/GTA-6-Custom-Radio-Station) adds in-car music and the phone player. [Vice Rewind 5.3](https://github.com/jon2281/Vice-Rewind-Source) rewinds offline gameplay. Vodka Presence runs independently.
