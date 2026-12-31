@@ -8,6 +8,12 @@ We tested the companion preview in live sessions with Vodka Continued 1.1.2, VIS
 
 The public Windows build passed ten offline suites. They cover 3.4 settings migration, privacy, the Settings window, sample isolation, formatting, simulated activity and telemetry, speed timing, build detection and a mock Discord connection. Native probes also checked v5, v6 and v7 data, including the helicopter and speed fields. Aircraft labels have simulated coverage and still need a live flight check.
 
+## Launcher integration under development
+
+We’re testing an optional way to start Presence when the game opens and close it after play. It should respect your sharing choice and leave an app you opened yourself running. Version 3.5.2 still uses the tray app or its Windows startup option.
+
+Another idea is a private comparison between the local preview and the last update acknowledged by Discord. It could help explain a delayed card without showing friends the launcher path or a test profile.
+
 ## What to try next
 
 - Compare the 5, 10 and 15 second speed targets on desktop and mobile. Check a full stop and leaving the vehicle. Discord can cache the last card.
