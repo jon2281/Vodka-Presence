@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/mark.png" alt="" width="82"></p>
+<p align="center"><img src="docs/mark.png" alt="Vodka Presence logo" width="82"></p>
 <h1 align="center">Vodka Presence</h1>
 <p align="center">Spoiler-free Discord Rich Presence for Vodka and Vodka Continued on Windows.</p>
 <p align="center">
@@ -9,12 +9,12 @@
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
-**New in 3.5.2** · Preview the live card, choose which driving and character details to share, and keep your sharing choice between sessions. [Release testing and next steps](docs/ROADMAP.md)
+**In 3.5.2** · Preview the live card, choose which driving and character details to share, and keep your sharing choice between sessions. [Release testing and next steps](docs/ROADMAP.md)
 
 ## First run
 
 1. **Open Discord desktop.** Enable activity sharing in Discord's Activity Privacy settings. You can still use the switches below to hide individual details.
-2. **Extract the Windows ZIP** into a writable folder. Open **VodkaPresence.exe**, choose **Live game** and enable **Share live game on Discord** when ready. New installations start with sharing off. The app remembers your choice. The app runs separately from the game's plugins. You can run it before or after launching the game.
+2. **Extract the Windows ZIP** into a writable folder. Open **VodkaPresence.exe**, choose **Live game** and enable **Share live game on Discord** when ready. New installations start with sharing off. The app remembers your choice. You can start the companion before or after the game.
 3. **Leave Detect automatically on** to follow the running build. To pin a build, select **Choose build…** and pick its runner or launcher. The launcher alone won't start the session timer.
 4. **Press Done** to leave the app in the system tray. Start a game and check your Discord profile. Allow at least 15 seconds after a track or activity changes. Double-click the tray icon to reopen Settings.
 
@@ -57,13 +57,19 @@ The app checks local runner processes, session logs, game and radio signals, idl
 
 `Settings.json` and `Presence.log` live beside the executable. Keep them private. Enabling startup adds a current-user Windows Run entry. No account password, Discord token or administrator access is needed. Developers can set `VODKA_PRESENCE_APP_ID` to their own public numeric application ID before starting the app.
 
-## Build and test
+<a name="build-and-test"></a>
+
+
+<details>
+<summary><strong>Build and test</strong></summary>
 
 Use 64-bit Windows, .NET Framework 4.8 and a Windows 10 or 11 SDK. From PowerShell in the project root, run `.\Build.ps1`. The script compiles the app, runs ten offline suites and writes `dist\VodkaPresence.exe` and `dist\SHA256SUMS.txt`. To choose an SDK explicitly, pass `-WindowsMetadata` with its full UnionMetadata Windows.winmd path.
 
 The tests cover build detection, formatting, privacy switches, the Settings window, simulated radio packets, frame-rate telemetry and a mock Discord pipe. They do not require the game or connect to a Discord account. The Windows build is unsigned.
 
 This is an independent community project. It includes no game files, music, saves or radio plugin.
+
+</details>
 
 ---
 
