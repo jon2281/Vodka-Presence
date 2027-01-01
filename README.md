@@ -51,6 +51,10 @@ The preview uses fictional examples. Changes save immediately. **Share live game
 - **Only the build appears** — Check that the radio plugin loaded, select Custom, and play a tagged track. Character and menu details need a compatible bridge. Missing data stays hidden.
 - **To uninstall** — Turn off **Start with Windows**, select **Exit and clear presence** from the tray menu and remove the extracted app folder. To upgrade, exit first and keep your `Settings.json`.
 
+## Credits and reuse
+
+[jon2281](https://github.com/jon2281) ([JFox on GTA6-Mods.fr](https://gta6-mods.fr/en/profile/jfox/)) developed Vodka Presence with help from OpenAI Codex. You can use the Windows app to share your own activity. Please ask before reusing or redistributing the code or artwork.
+
 ## Privacy and distribution
 
 The app checks local runner processes, session logs, game and radio signals, idle time and supported Windows media sessions. It sends the enabled activity to Discord through local IPC. Optional images use public GitHub or Discord URLs. Custom badge boxes accept numeric Discord emoji IDs. Leave both blank for the bundled design.
