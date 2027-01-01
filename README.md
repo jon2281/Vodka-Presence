@@ -5,7 +5,7 @@
   <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-Windows-x64.zip"><strong>Download for Windows x64 · v3.5.2</strong></a>
   &nbsp; <a href="https://github.com/jon2281/Vodka-Presence/releases/tag/v3.5.2"><img align="absmiddle" alt="Windows ZIP downloads" src="https://raw.githubusercontent.com/jon2281/Vodka-Presence/download-counts/windows.svg"></a>
 </p>
-<p align="center"><a href="#first-run">Setup</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/tag/v3.5.2">Release notes</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases">All versions</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-SHA256SUMS.txt">SHA-256</a></p>
+<p align="center"><a href="#first-run">Setup</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/tag/v3.5.2">Release notes</a> · <a href="https://gta6-mods.fr/en/vodka-presence/">GTA6-Mods.fr</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases">All versions</a> · <a href="https://github.com/jon2281/Vodka-Presence/releases/download/v3.5.2/Vodka-Presence-3.5.2-SHA256SUMS.txt">SHA-256</a></p>
 
 ![Three example activities showing a duo free-roaming, a mission with paused music, and a menu](docs/examples.svg)
 
