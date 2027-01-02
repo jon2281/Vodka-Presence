@@ -11,6 +11,8 @@
 
 **In 3.5.2** · Preview the live card, choose which driving and character details to share, and keep your sharing choice between sessions. [Release testing and next steps](docs/ROADMAP.md)
 
+**Which launcher?** · The **3.5.2 download** supports Vodka and Vodka Continued. **Tequila support is in private testing.** The same app can now tell the Native game apart from shader workers in our test build. We’ve checked activity updates and clearing on exit. You don’t need a second Presence app. Keep using Tequila’s own Discord setting until a compatible public build is available.
+
 ## First run
 
 1. **Open Discord desktop.** Enable activity sharing in Discord's Activity Privacy settings. You can still use the switches below to hide individual details.
@@ -46,6 +48,8 @@ The preview uses fictional examples. Changes save immediately. **Share live game
 
 ## Troubleshooting
 
+**Reporting a problem** · If you also use Vice Air R5.5.1 or Vice Rewind 5.3.2, open `plugins\ViceReport.exe` and choose **Vodka Presence**. Describe your launcher and what Discord showed. You can share a written report without GitHub. [See how it works](https://github.com/jon2281/GTA-6-Custom-Radio-Station/blob/vice-air/docs/reporting.md). The Presence download itself is unchanged.
+
 - **Waiting for a game** — Start the game through the launcher. Check that automatic detection is on or choose the correct build. A second copy of the app reopens the existing window.
 - **No activity** — Check Discord desktop and the sharing switches, then right-click the tray icon and select **Reconnect to Discord**. Look for `Discord READY` and an accepted update in `Presence.log` beside the app. Acknowledgment confirms the desktop client received the activity. Friends' visibility also depends on privacy settings.
 - **Only the build appears** — Check that the radio plugin loaded, select Custom, and play a tagged track. Character and menu details need a compatible bridge. Missing data stays hidden.
@@ -77,4 +81,4 @@ This is an independent community project. It includes no game files, music, save
 
 ---
 
-**Optional companions** · [Vice Air Radio R5.5](https://github.com/jon2281/GTA-6-Custom-Radio-Station) adds in-car music and the phone player. [Vice Rewind 5.3](https://github.com/jon2281/Vice-Rewind-Source) rewinds offline gameplay. Vodka Presence runs independently.
+**Optional companions** · [Vice Air Radio R5.5.1](https://github.com/jon2281/GTA-6-Custom-Radio-Station) adds in-car music and the phone player. [Vice Rewind 5.3.2](https://github.com/jon2281/Vice-Rewind-Source) rewinds offline gameplay. Vodka Presence runs independently.
